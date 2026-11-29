@@ -1,0 +1,83 @@
+{% extends "inspection/base.html" %}
+{% block title %}运行总览 · ServiceGuard{% endblock %}
+{% block page_name %}运行总览{% endblock %}
+{% block content %}
+<section class="dashboard-hero">
+    <div class="hero-copy">
+        <span class="hero-kicker"><i></i>实时运行视图</span>
+        <h1>服务运行总览</h1>
+        <p>集中掌握内网服务状态、巡检趋势与环境分布。</p>
+        <div class="hero-meta"><span>HTTP 主动巡检</span><span>Token 加密轮换</span><span>每日健康统计</span></div>
+    </div>
+    <a class="btn btn-hero" href="{% url 'web:service-create' %}"><svg><use href="#icon-plus"/></svg>接入新服务</a>
+    <div class="hero-radar" aria-hidden="true"><span></span><span></span><i></i></div>
+</section>
+
+<section class="metric-grid">
+    <article class="metric-card accent-blue">
+        <div class="metric-icon"><svg><use href="#icon-server"/></svg></div>
+        <div><span>服务总数</span><strong>{{ service_count }}</strong><small><i class="mini-dot success"></i>{{ active_service_count }} 个正在启用</small></div>
+    </article>
+    <article class="metric-card accent-green">
+        <div class="metric-icon"><svg><use href="#icon-pulse"/></svg></div>
+        <div><span>今日巡检</span><strong>{{ today_check_count }}</strong><small><i class="mini-dot success"></i>成功率 {{ today_success_rate }}%</small></div>
+    </article>
+    <article class="metric-card accent-violet">
+        <div class="metric-icon"><svg><use href="#icon-team"/></svg></div>
+        <div><span>负责团队</span><strong>{{ team_count }}</strong><small><i class="mini-dot violet"></i>协同维护服务稳定性</small></div>
+    </article>
+    <article class="metric-card accent-amber">
+        <div class="metric-icon"><svg><use href="#icon-chart"/></svg></div>
+        <div><span>今日健康率</span><strong>{{ today_success_rate }}%</strong><small><i class="mini-dot amber"></i>基于实时巡检结果</small></div>
+    </article>
+</section>
+
+<section class="dashboard-grid dashboard-grid-main">
+    <article class="panel chart-panel">
+        <div class="panel-header"><div><h2>近 7 日巡检趋势</h2><p>每日巡检成功率与执行次数</p></div><span class="panel-tag">实时数据</span></div>
+        <div class="chart-wrap"><canvas id="healthTrendChart" aria-label="近七日健康率趋势图"></canvas></div>
+        {{ trend|json_script:"trend-data" }}
+    </article>
+    <article class="panel">
+        <div class="panel-header"><div><h2>环境分布</h2><p>各环境启用服务占比</p></div><a href="{% url 'web:environment-list' %}">管理环境</a></div>
+        <div class="environment-stack">
+            {% for row in environment_rows %}
+            <div class="environment-row">
+                <div class="environment-meta"><span class="env-code env-{{ row.environment.code }}">{{ row.environment.code|upper }}</span><div><strong>{{ row.environment.name }}</strong><small>{{ row.active_count }} / {{ row.service_count }} 个服务启用</small></div><b>{{ row.percent }}%</b></div>
+                <div class="progress"><span style="width: {{ row.percent }}%"></span></div>
+            </div>
+            {% empty %}<div class="empty-compact">暂无环境数据</div>{% endfor %}
+        </div>
+    </article>
+</section>
+
+<section class="dashboard-grid">
+    <article class="panel">
+        <div class="panel-header"><div><h2>服务状态</h2><p>最近一次巡检结果</p></div><a href="{% url 'web:service-list' %}">查看全部</a></div>
+        <div class="service-status-list">
+            {% for service in service_statuses %}
+            <div class="service-status-row">
+                <span class="status-dot {% if service.latest_success is True %}success{% elif service.latest_success is False %}failed{% else %}unknown{% endif %}"></span>
+                <div class="service-status-copy"><strong>{{ service.name }}</strong><small>{{ service.environment.code|upper }} · {{ service.team.name }}</small></div>
+                <div class="service-status-result">
+                    {% if service.latest_success is True %}<b class="text-success">正常</b>{% elif service.latest_success is False %}<b class="text-danger">异常</b>{% else %}<b class="text-muted">未巡检</b>{% endif %}
+                    <small>{% if service.latest_checked_at %}{{ service.latest_checked_at|timesince }}前{% else %}暂无记录{% endif %}</small>
+                </div>
+            </div>
+            {% empty %}<div class="empty-compact">暂无服务，请先新增服务。</div>{% endfor %}
+        </div>
+    </article>
+    <article class="panel">
+        <div class="panel-header"><div><h2>最近巡检</h2><p>最新的 HTTP 健康检查记录</p></div><a href="{% url 'web:health-check-list' %}">查看记录</a></div>
+        <div class="activity-list">
+            {% for check in recent_checks %}
+            <div class="activity-row">
+                <span class="activity-icon {% if check.is_success %}success{% else %}failed{% endif %}"><svg><use href="{% if check.is_success %}#icon-check{% else %}#icon-pulse{% endif %}"/></svg></span>
+                <div><strong>{{ check.service.name }}</strong><small>{% if check.is_success %}HTTP {{ check.status_code }} · {{ check.response_time_ms }} ms{% else %}{{ check.error_message|truncatechars:28 }}{% endif %}</small></div>
+                <time>{{ check.checked_at|date:"H:i" }}</time>
+            </div>
+            {% empty %}<div class="empty-compact">暂无巡检记录</div>{% endfor %}
+        </div>
+    </article>
+</section>
+{% endblock %}

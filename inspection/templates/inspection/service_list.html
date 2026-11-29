@@ -1,0 +1,27 @@
+{% extends "inspection/base.html" %}
+{% block title %}服务管理 · ServiceGuard{% endblock %}
+{% block page_name %}服务管理{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">SERVICES</span><h1>内网服务</h1><p>管理服务地址、巡检规则和运行状态。</p></div><a class="btn btn-primary" href="{% url 'web:service-create' %}"><svg><use href="#icon-plus"/></svg>新增服务</a></div>
+<section class="panel">
+    <form class="filter-bar" method="get">
+        <label class="search-field"><svg><use href="#icon-search"/></svg><input type="search" name="q" value="{{ filters.q }}" placeholder="搜索服务名称、地址或团队"></label>
+        <select name="environment"><option value="">全部环境</option>{% for environment in environments %}<option value="{{ environment.id }}" {% if filters.environment == environment.id|stringformat:"s" %}selected{% endif %}>{{ environment.name }}</option>{% endfor %}</select>
+        <select name="team"><option value="">全部团队</option>{% for team in teams %}<option value="{{ team.id }}" {% if filters.team == team.id|stringformat:"s" %}selected{% endif %}>{{ team.name }}</option>{% endfor %}</select>
+        <select name="active"><option value="">全部状态</option><option value="true" {% if filters.active == 'true' %}selected{% endif %}>已启用</option><option value="false" {% if filters.active == 'false' %}selected{% endif %}>已停用</option></select>
+        <button class="btn btn-secondary" type="submit">筛选</button>
+    </form>
+    <div class="table-wrap">
+        <table><thead><tr><th>服务</th><th>环境 / 团队</th><th>检查地址</th><th>最近状态</th><th>启用</th><th class="align-right">操作</th></tr></thead>
+        <tbody>{% for service in services %}<tr>
+            <td><div class="table-primary"><span class="service-glyph">{{ service.name|slice:":1"|upper }}</span><div><strong>{{ service.name }}</strong><small>超时 {{ service.timeout_seconds }} 秒</small></div></div></td>
+            <td><span class="env-code env-{{ service.environment.code }}">{{ service.environment.code|upper }}</span><small class="cell-note">{{ service.team.name }}</small></td>
+            <td><code class="url-code">{{ service.base_url }}{{ service.health_path }}</code></td>
+            <td>{% if service.latest_success is True %}<span class="status-pill success"><i></i>正常 · {{ service.latest_status_code }}</span>{% elif service.latest_success is False %}<span class="status-pill failed"><i></i>异常</span>{% else %}<span class="status-pill unknown"><i></i>未巡检</span>{% endif %}<small class="cell-note">{% if service.latest_checked_at %}{{ service.latest_checked_at|timesince }}前{% endif %}</small></td>
+            <td>{% if service.is_active %}<span class="switch-state on">启用</span>{% else %}<span class="switch-state">停用</span>{% endif %}</td>
+            <td class="align-right"><div class="row-actions"><form method="post" action="{% url 'web:service-health-check' service.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="action-button check" title="立即巡检" type="submit"><svg><use href="#icon-pulse"/></svg></button></form><a class="action-button" title="编辑" href="{% url 'web:service-update' service.pk %}"><svg><use href="#icon-edit"/></svg></a><a class="action-button danger" title="删除" href="{% url 'web:service-delete' service.pk %}"><svg><use href="#icon-trash"/></svg></a></div></td>
+        </tr>{% empty %}<tr><td colspan="6"><div class="empty-state"><div class="empty-icon"><svg><use href="#icon-server"/></svg></div><h3>没有找到服务</h3><p>调整筛选条件或创建第一个内网服务。</p><a class="btn btn-primary" href="{% url 'web:service-create' %}">新增服务</a></div></td></tr>{% endfor %}</tbody></table>
+    </div>
+    {% include "inspection/pagination.html" with page_obj=services %}
+</section>
+{% endblock %}

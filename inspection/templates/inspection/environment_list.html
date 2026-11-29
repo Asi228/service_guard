@@ -1,0 +1,6 @@
+{% extends "inspection/base.html" %}
+{% block title %}运行环境 · ServiceGuard{% endblock %}{% block page_name %}运行环境{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">ENVIRONMENTS</span><h1>运行环境</h1><p>按开发、测试和生产环境组织服务。</p></div><a class="btn btn-primary" href="{% url 'web:environment-create' %}"><svg><use href="#icon-plus"/></svg>新增环境</a></div>
+<div class="environment-card-grid">{% for environment in environments %}<article class="environment-card env-card-{{ environment.code }}"><div class="environment-card-head"><span class="env-code env-{{ environment.code }}">{{ environment.code|upper }}</span><div class="resource-actions"><a href="{% url 'web:environment-update' environment.pk %}" title="编辑"><svg><use href="#icon-edit"/></svg></a><a href="{% url 'web:environment-delete' environment.pk %}" title="删除"><svg><use href="#icon-trash"/></svg></a></div></div><h2>{{ environment.name }}</h2><p>{{ environment.description|default:"用于部署和管理企业内网服务。" }}</p><div class="environment-count"><strong>{{ environment.active_count }}</strong><span>个启用服务</span><small>共 {{ environment.service_count }} 个</small></div></article>{% endfor %}</div>
+{% endblock %}

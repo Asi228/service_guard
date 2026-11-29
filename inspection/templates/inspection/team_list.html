@@ -1,0 +1,6 @@
+{% extends "inspection/base.html" %}
+{% block title %}负责团队 · ServiceGuard{% endblock %}{% block page_name %}负责团队{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">OWNERSHIP</span><h1>负责团队</h1><p>明确服务归属，让异常通知有明确负责人。</p></div><a class="btn btn-primary" href="{% url 'web:team-create' %}"><svg><use href="#icon-plus"/></svg>新增团队</a></div>
+<div class="card-grid">{% for team in teams %}<article class="resource-card"><div class="resource-card-top"><span class="resource-avatar">{{ team.name|slice:":1" }}</span><div class="resource-actions"><a href="{% url 'web:team-update' team.pk %}" title="编辑"><svg><use href="#icon-edit"/></svg></a><a href="{% url 'web:team-delete' team.pk %}" title="删除"><svg><use href="#icon-trash"/></svg></a></div></div><h2>{{ team.name }}</h2><p>{{ team.description|default:"暂无团队说明"|truncatechars:72 }}</p><div class="resource-metrics"><div><strong>{{ team.service_count }}</strong><span>服务总数</span></div><div><strong>{{ team.active_count }}</strong><span>启用服务</span></div></div></article>{% empty %}<div class="empty-state panel"><h3>暂无团队</h3><p>创建团队后即可为服务分配负责人。</p></div>{% endfor %}</div>
+{% endblock %}

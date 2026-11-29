@@ -1,0 +1,105 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ServiceGuard 企业内网服务健康巡检系统">
+    <title>{% block title %}ServiceGuard{% endblock %}</title>
+    <link rel="icon" href="{% static 'inspection/img/favicon.svg' %}" type="image/svg+xml">
+    <link rel="stylesheet" href="{% static 'inspection/css/app.css' %}?v=3">
+    <script src="{% static 'inspection/js/app.js' %}?v=3" defer></script>
+</head>
+<body>
+    <svg class="svg-sprite" aria-hidden="true">
+        <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+        <symbol id="icon-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><circle cx="7" cy="7" r="1"/><circle cx="7" cy="17" r="1"/><path d="M11 7h6M11 17h6"/></symbol>
+        <symbol id="icon-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></symbol>
+        <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+        <symbol id="icon-team" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2a6 6 0 0 1 12 0v2M16 4.5a4 4 0 0 1 0 7M17 15a6 6 0 0 1 5 6"/></symbol>
+        <symbol id="icon-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></symbol>
+        <symbol id="icon-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14Z"/><path d="M8 7h8M8 11h6"/></symbol>
+        <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+        <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+        <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+        <symbol id="icon-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4L16.5 3.5Z"/></symbol>
+        <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol>
+        <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+        <symbol id="icon-logout" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M15 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/></symbol>
+    </svg>
+
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <a class="brand" href="{% url 'web:dashboard' %}">
+                <span class="brand-mark"><span></span><span></span><span></span></span>
+                <span><strong>ServiceGuard</strong><small>服务可靠性中心</small></span>
+            </a>
+            <nav class="side-nav" aria-label="主导航">
+                <span class="nav-caption">工作台</span>
+                <a class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'web:dashboard' %}">
+                    <svg><use href="#icon-grid"/></svg><span>总览</span>
+                </a>
+                <a class="nav-item {% if 'service' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'web:service-list' %}">
+                    <svg><use href="#icon-server"/></svg><span>服务管理</span>
+                </a>
+                <a class="nav-item {% if request.resolver_match.url_name == 'health-check-list' %}active{% endif %}" href="{% url 'web:health-check-list' %}">
+                    <svg><use href="#icon-pulse"/></svg><span>巡检记录</span>
+                </a>
+                <a class="nav-item {% if request.resolver_match.url_name == 'statistic-list' %}active{% endif %}" href="{% url 'web:statistic-list' %}">
+                    <svg><use href="#icon-chart"/></svg><span>健康率统计</span>
+                </a>
+                <span class="nav-caption">系统资源</span>
+                <a class="nav-item {% if 'team' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'web:team-list' %}">
+                    <svg><use href="#icon-team"/></svg><span>负责团队</span>
+                </a>
+                <a class="nav-item {% if 'environment' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'web:environment-list' %}">
+                    <svg><use href="#icon-layers"/></svg><span>运行环境</span>
+                </a>
+            </nav>
+            <div class="sidebar-bottom">
+                <a class="nav-item" href="{% url 'api-docs' %}" target="_blank" rel="noopener">
+                    <svg><use href="#icon-book"/></svg><span>API 文档</span>
+                </a>
+                <form method="post" action="{% url 'web:logout' %}">
+                    {% csrf_token %}
+                    <button class="nav-item nav-button" type="submit">
+                        <svg><use href="#icon-logout"/></svg><span>退出登录</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="main-panel">
+            <header class="topbar">
+                <button class="icon-button mobile-menu" type="button" data-sidebar-toggle aria-label="打开导航">
+                    <svg><use href="#icon-menu"/></svg>
+                </button>
+                <div class="topbar-copy">
+                    <span class="eyebrow">OPERATIONS CENTER</span>
+                    <strong>{% block page_name %}运行总览{% endblock %}</strong>
+                </div>
+                <div class="topbar-user">
+                    <span class="system-live"><i></i><span>监控链路正常</span></span>
+                    <span class="avatar">{{ request.user.username|slice:":1"|upper }}</span>
+                    <span class="user-copy"><strong>{{ request.user.username }}</strong><small>系统管理员</small></span>
+                </div>
+            </header>
+
+            <main class="content">
+                {% if messages %}
+                <div class="message-stack" aria-live="polite">
+                    {% for message in messages %}
+                    <div class="message {{ message.tags }}">
+                        <span>{{ message }}</span><button type="button" data-dismiss-message aria-label="关闭">×</button>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+    <div class="sidebar-overlay" data-sidebar-toggle></div>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

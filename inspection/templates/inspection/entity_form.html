@@ -1,0 +1,23 @@
+{% extends "inspection/base.html" %}
+{% block title %}{{ title }} · ServiceGuard{% endblock %}
+{% block page_name %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">CONFIGURATION</span><h1>{{ title }}</h1><p>{{ subtitle }}</p></div></div>
+<section class="form-layout">
+    <form method="post" class="panel entity-form" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-alert">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="form-grid">
+            {% for field in form %}
+            <div class="form-group {% if field.field.widget.input_type == 'checkbox' %}form-group-check{% endif %} {% if field.name == 'description' or field.name == 'base_url' or field.name == 'token' %}span-2{% endif %}">
+                {% if field.field.widget.input_type == 'checkbox' %}<label class="check-row">{{ field }}<span><strong>{{ field.label }}</strong><small>关闭后不会执行主动巡检和 Token 轮换。</small></span></label>{% else %}<label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<b>*</b>{% endif %}</label>{{ field }}{% endif %}
+                {% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}
+                {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+        <div class="form-actions"><a class="btn btn-ghost" href="{{ cancel_url }}">取消</a><button class="btn btn-primary" type="submit">保存配置</button></div>
+    </form>
+    <aside class="form-aside"><div class="aside-icon"><svg><use href="#icon-check"/></svg></div><h3>安全提示</h3><p>服务 Token 会使用 Fernet 加密后写入数据库，不会通过页面或 API 回显。</p><ul><li>健康检查默认校验 HTTPS 证书</li><li>请求超时限制为 1–60 秒</li><li>敏感字段不会进入日志</li></ul></aside>
+</section>
+{% endblock %}
